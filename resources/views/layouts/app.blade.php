@@ -9,9 +9,15 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#F4FAF8] font-sans text-slate-800 antialiased">
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -left-24 top-0 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl"></div>
+        <div class="absolute right-0 top-24 h-80 w-80 rounded-full bg-cyan-200/35 blur-3xl"></div>
+        <div class="absolute bottom-24 left-1/3 h-72 w-72 rounded-full bg-teal-100/60 blur-3xl"></div>
+    </div>
+
     <div class="min-h-screen pb-24 md:pb-0">
-        <header class="sticky top-0 z-30 border-b border-emerald-100/80 bg-[#F4FAF8]/90 backdrop-blur">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <header class="sticky top-0 z-30 border-b border-emerald-100/80 bg-[#F4FAF8]/85 backdrop-blur">
+            <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                     <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-sm shadow-emerald-200">
                         <i class="bi bi-wallet2 text-lg"></i>
@@ -22,7 +28,7 @@
                     </div>
                 </a>
 
-                <nav class="hidden items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-100 md:flex">
+                <nav class="hidden items-center gap-1 rounded-2xl bg-white/90 p-1 shadow-sm ring-1 ring-slate-100 md:flex">
                     <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-700' }}">
                         <i class="bi bi-grid-fill"></i><span>Dashboard</span>
                     </a>
@@ -34,23 +40,33 @@
                     </a>
                 </nav>
 
-                <a href="{{ route('transactions.create') }}" class="hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 md:inline-flex">
-                    <i class="bi bi-plus-lg"></i>
-                    <span>Catat Transaksi</span>
-                </a>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('transactions.create') }}" class="hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 md:inline-flex">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Catat Transaksi</span>
+                    </a>
+
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-2.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-600">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="hidden sm:inline">Keluar</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </header>
 
         <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
             @if (session('success'))
-                <div class="animate-fade-up mb-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm">
+                <div class="animate-fade-up mb-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-800 shadow-sm">
                     <i class="bi bi-check-circle-fill mt-0.5 text-emerald-500"></i>
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="animate-fade-up mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-sm">
+                <div class="animate-fade-up mb-5 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm text-rose-800 shadow-sm">
                     <div class="flex items-start gap-3">
                         <i class="bi bi-exclamation-circle-fill mt-0.5 text-rose-500"></i>
                         <div>
