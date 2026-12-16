@@ -8,63 +8,95 @@
             'kebutuhan_pokok' => 'Kebutuhan Pokok',
             'tabungan' => 'Tabungan',
         ];
+        $icons = [
+            'jajan' => 'bi-cup-hot-fill',
+            'forex' => 'bi-graph-up-arrow',
+            'kebutuhan_pokok' => 'bi-basket2-fill',
+        ];
+        $styles = [
+            'jajan' => 'bg-amber-50 text-amber-600 ring-amber-100',
+            'forex' => 'bg-sky-50 text-sky-600 ring-sky-100',
+            'kebutuhan_pokok' => 'bg-violet-50 text-violet-600 ring-violet-100',
+        ];
     @endphp
 
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <p class="text-sm font-medium text-slate-500">Riwayat</p>
-            <h1 class="mt-1 text-2xl font-semibold text-slate-900">Transaksi Pengeluaran</h1>
-            <p class="mt-2 text-sm text-slate-600">Catatan pengeluaran untuk jajan, kebutuhan pokok, dan forex.</p>
+    <div class="space-y-6">
+        <div class="animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-sm font-medium text-emerald-700">Riwayat</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Transaksi Pengeluaran</h1>
+                <p class="mt-2 text-sm text-slate-500">Catatan pengeluaran jajan, kebutuhan pokok, dan forex.</p>
+            </div>
+            <a href="{{ route('transactions.create') }}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-200 transition hover:bg-emerald-600">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Catat Transaksi</span>
+            </a>
         </div>
-        <a href="{{ route('transactions.create') }}" class="inline-flex items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Catat Transaksi</a>
-    </div>
 
-    <div class="mt-6 rounded-xl border border-slate-200 bg-white p-4">
-        <form method="GET" action="{{ route('transactions.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div class="w-full sm:max-w-xs">
-                <label for="category" class="block text-sm font-medium text-slate-700">Filter kategori</label>
-                <select id="category" name="category" class="mt-2 block w-full rounded-md border border-slate-300 px-3 py-2 shadow-sm focus:border-slate-900 focus:ring-slate-900">
-                    <option value="">Semua kategori</option>
-                    @foreach ($categories as $value => $label)
-                        <option value="{{ $value }}" @selected($selectedCategory === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex gap-2">
-                <button type="submit" class="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Filter</button>
-                <a href="{{ route('transactions.index') }}" class="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Reset</a>
-            </div>
-        </form>
-    </div>
+        <div class="animate-fade-up stagger-1 rounded-3xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+            <form method="GET" action="{{ route('transactions.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="w-full sm:max-w-xs">
+                    <label for="category" class="block text-sm font-semibold text-slate-700">Filter kategori</label>
+                    <div class="relative mt-2">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="bi bi-funnel"></i></span>
+                        <select id="category" name="category" class="block w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100">
+                            <option value="">Semua kategori</option>
+                            @foreach ($categories as $value => $label)
+                                <option value="{{ $value }}" @selected($selectedCategory === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+                        <i class="bi bi-search"></i><span>Terapkan</span>
+                    </button>
+                    <a href="{{ route('transactions.index') }}" class="inline-flex items-center rounded-2xl px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">Reset</a>
+                </div>
+            </form>
+        </div>
 
-    <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
-                <thead class="bg-slate-50 text-slate-600">
-                    <tr>
-                        <th class="px-5 py-3 font-medium">Tanggal</th>
-                        <th class="px-5 py-3 font-medium">Kategori</th>
-                        <th class="px-5 py-3 font-medium">Nominal</th>
-                        <th class="px-5 py-3 font-medium">Keterangan</th>
-                        <th class="px-5 py-3 font-medium">Periode TF</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($transactions as $transaction)
+        <div class="animate-fade-up stagger-2 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="bg-slate-50/80 text-slate-500">
                         <tr>
-                            <td class="px-5 py-3 text-slate-700">{{ $transaction->transaction_date->format('d M Y') }}</td>
-                            <td class="px-5 py-3 text-slate-700">{{ $labels[$transaction->allocation->category] ?? $transaction->allocation->category }}</td>
-                            <td class="px-5 py-3 font-medium text-slate-900">Rp {{ number_format($transaction->amount, 0, ',', '.') }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $transaction->description ?: '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $transaction->allocation->transfer->transfer_date->format('d M Y') }}</td>
+                            <th class="px-5 py-4 font-semibold">Tanggal</th>
+                            <th class="px-5 py-4 font-semibold">Kategori</th>
+                            <th class="px-5 py-4 font-semibold">Nominal</th>
+                            <th class="px-5 py-4 font-semibold">Keterangan</th>
+                            <th class="px-5 py-4 font-semibold">Periode TF</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-5 py-8 text-center text-slate-500">Belum ada transaksi.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($transactions as $transaction)
+                            @php $key = $transaction->allocation->category; @endphp
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-5 py-4 text-slate-600">{{ $transaction->transaction_date->format('d M Y') }}</td>
+                                <td class="px-5 py-4">
+                                    <span class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 {{ $styles[$key] ?? 'bg-slate-50 text-slate-600 ring-slate-100' }}">
+                                        <i class="bi {{ $icons[$key] ?? 'bi-wallet2' }}"></i>
+                                        {{ $labels[$key] ?? $key }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-4 font-semibold text-slate-900">Rp {{ number_format($transaction->amount, 0, ',', '.') }}</td>
+                                <td class="px-5 py-4 text-slate-500">{{ $transaction->description ?: '-' }}</td>
+                                <td class="px-5 py-4 text-slate-500">{{ $transaction->allocation->transfer->transfer_date->format('d M Y') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-5 py-14 text-center">
+                                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+                                        <i class="bi bi-receipt text-2xl"></i>
+                                    </div>
+                                    <p class="mt-4 text-sm font-medium text-slate-700">Belum ada transaksi</p>
+                                    <p class="mt-1 text-sm text-slate-500">Catat pengeluaran pertamamu di sini.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 @endsection
