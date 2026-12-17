@@ -4,19 +4,19 @@
     @php
         $labels = [
             'jajan' => 'Jajan',
-            'forex' => 'Forex',
+            'investasi' => 'Investasi',
             'kebutuhan_pokok' => 'Kebutuhan Pokok',
             'tabungan' => 'Tabungan',
         ];
         $icons = [
             'jajan' => 'bi-cup-hot-fill',
-            'forex' => 'bi-graph-up-arrow',
+            'investasi' => 'bi-graph-up-arrow',
             'kebutuhan_pokok' => 'bi-basket2-fill',
             'tabungan' => 'bi-piggy-bank-fill',
         ];
         $styles = [
             'jajan' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-600', 'ring' => 'ring-amber-100'],
-            'forex' => ['bg' => 'bg-sky-50', 'text' => 'text-sky-600', 'ring' => 'ring-sky-100'],
+            'investasi' => ['bg' => 'bg-sky-50', 'text' => 'text-sky-600', 'ring' => 'ring-sky-100'],
             'kebutuhan_pokok' => ['bg' => 'bg-violet-50', 'text' => 'text-violet-600', 'ring' => 'ring-violet-100'],
             'tabungan' => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-600', 'ring' => 'ring-emerald-100'],
         ];

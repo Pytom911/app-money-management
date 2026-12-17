@@ -4,17 +4,17 @@
     @php
         $labels = [
             'jajan' => 'Jajan',
-            'forex' => 'Forex',
+            'investasi' => 'Investasi',
             'kebutuhan_pokok' => 'Kebutuhan Pokok',
         ];
         $icons = [
             'jajan' => 'bi-cup-hot-fill',
-            'forex' => 'bi-graph-up-arrow',
+            'investasi' => 'bi-graph-up-arrow',
             'kebutuhan_pokok' => 'bi-basket2-fill',
         ];
         $styles = [
             'jajan' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-600', 'ring' => 'ring-amber-100', 'soft' => 'bg-amber-500'],
-            'forex' => ['bg' => 'bg-sky-50', 'text' => 'text-sky-600', 'ring' => 'ring-sky-100', 'soft' => 'bg-sky-500'],
+            'investasi' => ['bg' => 'bg-sky-50', 'text' => 'text-sky-600', 'ring' => 'ring-sky-100', 'soft' => 'bg-sky-500'],
             'kebutuhan_pokok' => ['bg' => 'bg-violet-50', 'text' => 'text-violet-600', 'ring' => 'ring-violet-100', 'soft' => 'bg-violet-500'],
         ];
     @endphp

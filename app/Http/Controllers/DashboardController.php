@@ -21,8 +21,8 @@ class DashboardController extends Controller
 
         $categorySummary = collect([
             Allocation::CATEGORY_JAJAN,
-            Allocation::CATEGORY_FOREX,
             Allocation::CATEGORY_KEBUTUHAN_POKOK,
+            Allocation::CATEGORY_INVESTASI,
             Allocation::CATEGORY_TABUNGAN,
         ])->mapWithKeys(function (string $category) use ($allocations) {
             $allocation = $allocations->get($category);
@@ -47,7 +47,7 @@ class DashboardController extends Controller
             ->whereIn('type', [
                 SavingsMovement::TYPE_SWEEP_JAJAN,
                 SavingsMovement::TYPE_SWEEP_KEBUTUHAN_POKOK,
-                SavingsMovement::TYPE_SWEEP_FOREX,
+                SavingsMovement::TYPE_SWEEP_INVESTASI,
             ])
             ->sum('amount');
 

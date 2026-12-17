@@ -56,7 +56,7 @@ class TransactionController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'category' => ['required', 'in:jajan,forex,kebutuhan_pokok'],
+            'category' => ['required', 'in:jajan,kebutuhan_pokok,investasi'],
             'transaction_date' => ['required', 'date'],
             'amount' => ['required', 'integer', 'min:1'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -111,7 +111,7 @@ class TransactionController extends Controller
         return [
             Allocation::CATEGORY_JAJAN => 'Jajan',
             Allocation::CATEGORY_KEBUTUHAN_POKOK => 'Kebutuhan Pokok',
-            Allocation::CATEGORY_FOREX => 'Forex',
+            Allocation::CATEGORY_INVESTASI => 'Investasi',
         ];
     }
 

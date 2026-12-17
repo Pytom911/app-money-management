@@ -4,18 +4,18 @@
     @php
         $labels = [
             'jajan' => 'Jajan',
-            'forex' => 'Forex',
+            'investasi' => 'Investasi',
             'kebutuhan_pokok' => 'Kebutuhan Pokok',
             'tabungan' => 'Tabungan',
         ];
         $icons = [
             'jajan' => 'bi-cup-hot-fill',
-            'forex' => 'bi-graph-up-arrow',
+            'investasi' => 'bi-graph-up-arrow',
             'kebutuhan_pokok' => 'bi-basket2-fill',
         ];
         $styles = [
             'jajan' => 'bg-amber-50 text-amber-600 ring-amber-100',
-            'forex' => 'bg-sky-50 text-sky-600 ring-sky-100',
+            'investasi' => 'bg-sky-50 text-sky-600 ring-sky-100',
             'kebutuhan_pokok' => 'bg-violet-50 text-violet-600 ring-violet-100',
         ];
     @endphp
@@ -25,7 +25,7 @@
             <div>
                 <p class="text-sm font-medium text-emerald-700">Riwayat</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Transaksi Pengeluaran</h1>
-                <p class="mt-2 text-sm text-slate-500">Catatan pengeluaran jajan, kebutuhan pokok, dan forex.</p>
+                <p class="mt-2 text-sm text-slate-500">Catatan pengeluaran jajan, kebutuhan pokok, dan Investasi.</p>
             </div>
             <a href="{{ route('transactions.create') }}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-200 transition hover:bg-emerald-600">
                 <i class="bi bi-plus-circle-fill"></i>

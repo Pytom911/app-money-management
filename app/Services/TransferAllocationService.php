@@ -48,14 +48,14 @@ class TransferAllocationService
     }
 
     /**
-     * Sweep sisa jajan, kebutuhan pokok, dan forex dari transfer sebelumnya ke tabungan.
+     * Sweep sisa jajan, kebutuhan pokok, dan investasi dari transfer sebelumnya ke tabungan.
      */
     public function sweepPreviousTransfer(Transfer $previousTransfer): void
     {
         $sweepCategories = [
             Allocation::CATEGORY_JAJAN => SavingsMovement::TYPE_SWEEP_JAJAN,
             Allocation::CATEGORY_KEBUTUHAN_POKOK => SavingsMovement::TYPE_SWEEP_KEBUTUHAN_POKOK,
-            Allocation::CATEGORY_FOREX => SavingsMovement::TYPE_SWEEP_FOREX,
+            Allocation::CATEGORY_INVESTASI => SavingsMovement::TYPE_SWEEP_INVESTASI,
         ];
 
         $allocations = $previousTransfer->allocations()
@@ -90,39 +90,36 @@ class TransferAllocationService
      * Hitung alokasi berdasarkan nominal transfer.
      *
      * Aturan:
-     * - >= 350000: jajan 20000, forex 100000, pokok 100000, tabungan 130000 + kelebihan
-     * - < 350000: jajan dihilangkan dulu, lalu kebutuhan pokok ditekan; forex & tabungan diprioritaskan
+     * - >= 350000: jajan 20000, kebutuhan pokok 100000, investasi 100000, tabungan 130000 + kelebihan
+     * - < 350000: tabungan prioritas (130000), jajan 0, sisa dibagi kebutuhan 60% dan investasi 40%
+     * - Jika nominal < 130000: seluruh nominal masuk tabungan (prioritas)
      */
     public function calculateAllocations(int $amount): array
     {
-        $forex = 100000;
-        $baseSavings = 130000;
-        $basePokok = 100000;
         $baseJajan = 20000;
-        $baseTotal = $forex + $baseSavings + $basePokok + $baseJajan; // 350000
+        $baseKebutuhan = 100000;
+        $baseInvestasi = 100000;
+        $baseTabungan = 130000;
+        $baseTotal = $baseJajan + $baseKebutuhan + $baseInvestasi + $baseTabungan; // 350000
 
         if ($amount >= $baseTotal) {
             return [
                 Allocation::CATEGORY_JAJAN => $baseJajan,
-                Allocation::CATEGORY_FOREX => $forex,
-                Allocation::CATEGORY_KEBUTUHAN_POKOK => $basePokok,
-                Allocation::CATEGORY_TABUNGAN => $baseSavings + ($amount - $baseTotal),
+                Allocation::CATEGORY_KEBUTUHAN_POKOK => $baseKebutuhan,
+                Allocation::CATEGORY_INVESTASI => $baseInvestasi,
+                Allocation::CATEGORY_TABUNGAN => $baseTabungan + ($amount - $baseTotal),
             ];
         }
 
-        // Di bawah 350000: jajan dikurangi dulu sampai 0, lalu pokok ditekan.
-        $jajan = max(0, $amount - 330000);
-        $pokok = max(0, min($basePokok, $amount - 230000));
-
-        // Jika nominal sangat kecil (< 230000), tabungan lalu forex ikut tertekan.
-        $remainingAfterPokok = $amount - $jajan - $pokok;
-        $forex = min(100000, max(0, $remainingAfterPokok));
-        $tabungan = max(0, $remainingAfterPokok - $forex);
+        $tabungan = min($baseTabungan, $amount);
+        $pool = $amount - $tabungan; // sisa untuk kebutuhan & investasi (jajan = 0)
+        $kebutuhan = (int) round($pool * 0.6);
+        $investasi = $pool - $kebutuhan;
 
         return [
-            Allocation::CATEGORY_JAJAN => $jajan,
-            Allocation::CATEGORY_FOREX => $forex,
-            Allocation::CATEGORY_KEBUTUHAN_POKOK => $pokok,
+            Allocation::CATEGORY_JAJAN => 0,
+            Allocation::CATEGORY_KEBUTUHAN_POKOK => $kebutuhan,
+            Allocation::CATEGORY_INVESTASI => $investasi,
             Allocation::CATEGORY_TABUNGAN => $tabungan,
         ];
     }
@@ -170,7 +167,7 @@ class TransferAllocationService
     {
         return match ($category) {
             Allocation::CATEGORY_JAJAN => 'Jajan',
-            Allocation::CATEGORY_FOREX => 'Forex',
+            Allocation::CATEGORY_INVESTASI => 'Investasi',
             Allocation::CATEGORY_KEBUTUHAN_POKOK => 'Kebutuhan Pokok',
             Allocation::CATEGORY_TABUNGAN => 'Tabungan',
             default => ucfirst($category),

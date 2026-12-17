@@ -11,7 +11,7 @@ class SavingsMovement extends Model
     public const TYPE_ALLOCATION_EXTRA = 'allocation_extra';
     public const TYPE_SWEEP_JAJAN = 'sweep_jajan';
     public const TYPE_SWEEP_KEBUTUHAN_POKOK = 'sweep_kebutuhan_pokok';
-    public const TYPE_SWEEP_FOREX = 'sweep_forex';
+    public const TYPE_SWEEP_INVESTASI = 'sweep_investasi';
 
     protected $fillable = [
         'transfer_id',

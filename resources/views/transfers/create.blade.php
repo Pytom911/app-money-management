@@ -19,7 +19,7 @@
                 </div>
                 <div class="text-sm text-slate-600">
                     <p class="font-semibold text-slate-900">Alokasi otomatis</p>
-                    <p class="mt-1">Default 350.000: Jajan 20k, Forex 100k, Kebutuhan Pokok 100k, Tabungan 130k. Kelebihan nominal masuk tabungan.</p>
+                    <p class="mt-1">Default 350.000: Jajan 20k, Kebutuhan Pokok 100k, Investasi 100k, Tabungan 130k. Kelebihan nominal masuk tabungan.</p>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@
                     <input type="number" id="amount" name="amount" value="{{ old('amount', 350000) }}" min="1" step="1" required
                         class="block w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-900 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100">
                 </div>
-                <p class="mt-2 text-xs text-slate-500">Jika kurang dari 350.000, jajan dihilangkan dulu lalu kebutuhan pokok ditekan.</p>
+                <p class="mt-2 text-xs text-slate-500">Jika kurang dari 350.000: tabungan prioritas (130k), jajan dihilangkan, sisa dibagi kebutuhan 60% dan investasi 40%.</p>
             </div>
 
             <div>

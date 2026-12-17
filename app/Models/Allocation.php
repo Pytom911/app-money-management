@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Allocation extends Model
 {
     public const CATEGORY_JAJAN = 'jajan';
-    public const CATEGORY_FOREX = 'forex';
+    public const CATEGORY_INVESTASI = 'investasi';
     public const CATEGORY_KEBUTUHAN_POKOK = 'kebutuhan_pokok';
     public const CATEGORY_TABUNGAN = 'tabungan';
 
