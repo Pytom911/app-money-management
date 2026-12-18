@@ -33,6 +33,23 @@
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Transfer {{ $transfer->transfer_date->format('d M Y') }}</h1>
                 <p class="mt-2 text-sm text-slate-500">Nominal <span class="font-semibold text-slate-800">Rp {{ number_format($transfer->amount, 0, ',', '.') }}</span>{{ $transfer->note ? ' • ' . $transfer->note : '' }}</p>
             </div>
+
+            @if ($isLatest)
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('transfers.edit', $transfer) }}" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <i class="bi bi-pencil-square"></i>
+                        <span>Edit</span>
+                    </a>
+                    <form action="{{ route('transfers.destroy', $transfer) }}" method="POST" onsubmit="return confirm('Hapus transfer terbaru ini? Sweep periode sebelumnya akan dipulihkan dan data transfer ini akan dihapus.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100">
+                            <i class="bi bi-trash3"></i>
+                            <span>Hapus</span>
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
 
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

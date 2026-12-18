@@ -60,6 +60,61 @@ class TransferController extends Controller
 
         return view('transfers.show', [
             'transfer' => $transfer,
+            'isLatest' => $this->allocationService->isLatestTransfer($transfer),
         ]);
+    }
+
+    public function edit(Transfer $transfer): RedirectResponse|View
+    {
+        if (! $this->allocationService->isLatestTransfer($transfer)) {
+            return redirect()
+                ->route('transfers.show', $transfer)
+                ->withErrors(['transfer' => 'Hanya transfer terbaru yang bisa diedit agar alokasi tetap konsisten.']);
+        }
+
+        return view('transfers.edit', [
+            'transfer' => $transfer,
+        ]);
+    }
+
+    public function update(Request $request, Transfer $transfer): RedirectResponse
+    {
+        if (! $this->allocationService->isLatestTransfer($transfer)) {
+            return redirect()
+                ->route('transfers.show', $transfer)
+                ->withErrors(['transfer' => 'Hanya transfer terbaru yang bisa diedit agar alokasi tetap konsisten.']);
+        }
+
+        $validated = $request->validate([
+            'transfer_date' => ['required', 'date'],
+            'amount' => ['required', 'integer', 'min:1'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $this->allocationService->updateLatestTransfer(
+            $transfer,
+            $validated['transfer_date'],
+            (int) $validated['amount'],
+            $validated['note'] ?? null,
+        );
+
+        return redirect()
+            ->route('transfers.show', $transfer)
+            ->with('success', 'Transfer berhasil diperbarui dan alokasi dihitung ulang.');
+    }
+
+    public function destroy(Transfer $transfer): RedirectResponse
+    {
+        if (! $this->allocationService->isLatestTransfer($transfer)) {
+            return redirect()
+                ->route('transfers.show', $transfer)
+                ->withErrors(['transfer' => 'Hanya transfer terbaru yang bisa dihapus agar riwayat alokasi tetap konsisten.']);
+        }
+
+        $this->allocationService->deleteLatestTransfer($transfer);
+
+        return redirect()
+            ->route('transfers.index')
+            ->with('success', 'Transfer terbaru berhasil dihapus dan sweep periode sebelumnya dipulihkan.');
     }
 }

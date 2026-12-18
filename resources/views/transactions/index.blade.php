@@ -66,6 +66,7 @@
                             <th class="px-5 py-4 font-semibold">Nominal</th>
                             <th class="px-5 py-4 font-semibold">Keterangan</th>
                             <th class="px-5 py-4 font-semibold">Periode TF</th>
+                            <th class="px-5 py-4 font-semibold">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -82,10 +83,24 @@
                                 <td class="px-5 py-4 font-semibold text-slate-900">Rp {{ number_format($transaction->amount, 0, ',', '.') }}</td>
                                 <td class="px-5 py-4 text-slate-500">{{ $transaction->description ?: '-' }}</td>
                                 <td class="px-5 py-4 text-slate-500">{{ $transaction->allocation->transfer->transfer_date->format('d M Y') }}</td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('transactions.edit', $transaction) }}" class="inline-flex items-center rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                                            Edit
+                                        </a>
+                                        <form action="{{ route('transactions.destroy', $transaction) }}" method="POST" onsubmit="return confirm('Hapus transaksi ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-5 py-14 text-center">
+                                <td colspan="6" class="px-5 py-14 text-center">
                                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
                                         <i class="bi bi-receipt text-2xl"></i>
                                     </div>

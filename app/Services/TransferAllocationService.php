@@ -6,6 +6,7 @@ use App\Models\Allocation;
 use App\Models\SavingsMovement;
 use App\Models\Transfer;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class TransferAllocationService
 {
@@ -15,10 +16,7 @@ class TransferAllocationService
     public function createTransfer(string $transferDate, int $amount, ?string $note = null): Transfer
     {
         return DB::transaction(function () use ($transferDate, $amount, $note) {
-            $previousTransfer = Transfer::query()
-                ->orderByDesc('transfer_date')
-                ->orderByDesc('id')
-                ->first();
+            $previousTransfer = $this->latestTransfer();
 
             if ($previousTransfer) {
                 $this->sweepPreviousTransfer($previousTransfer);
@@ -45,6 +43,102 @@ class TransferAllocationService
 
             return $transfer;
         });
+    }
+
+    public function latestTransfer(): ?Transfer
+    {
+        return Transfer::query()
+            ->orderByDesc('transfer_date')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    public function isLatestTransfer(Transfer $transfer): bool
+    {
+        $latest = $this->latestTransfer();
+
+        return $latest !== null && $latest->id === $transfer->id;
+    }
+
+    public function updateLatestTransfer(Transfer $transfer, string $transferDate, int $amount, ?string $note = null): Transfer
+    {
+        return DB::transaction(function () use ($transfer, $transferDate, $amount, $note) {
+            $transfer->update([
+                'transfer_date' => $transferDate,
+                'amount' => $amount,
+                'note' => $note,
+            ]);
+
+            $allocations = $this->calculateAllocations($amount);
+
+            foreach ($allocations as $category => $allocatedAmount) {
+                $allocation = $transfer->allocations()->firstOrCreate(
+                    ['category' => $category],
+                    ['allocated_amount' => $allocatedAmount, 'swept_out_amount' => 0]
+                );
+
+                $spent = (int) $allocation->transactions()->sum('amount');
+                $remaining = $allocatedAmount - $allocation->swept_out_amount - $spent;
+
+                if ($remaining < 0) {
+                    throw ValidationException::withMessages([
+                        'amount' => 'Nominal baru terlalu kecil. Alokasi ' . $this->categoryLabel($category) . ' tidak cukup untuk transaksi yang sudah tercatat.',
+                    ]);
+                }
+
+                $allocation->update(['allocated_amount' => $allocatedAmount]);
+            }
+
+            $transfer->savingsMovements()
+                ->whereIn('type', [SavingsMovement::TYPE_ALLOCATION_BASE, SavingsMovement::TYPE_ALLOCATION_EXTRA])
+                ->delete();
+
+            $this->recordAllocationSavingsMovements($transfer->fresh(), $amount);
+
+            return $transfer->fresh();
+        });
+    }
+
+    public function deleteLatestTransfer(Transfer $transfer): void
+    {
+        DB::transaction(function () use ($transfer) {
+            $previousTransfer = Transfer::query()
+                ->where(function ($query) use ($transfer) {
+                    $query->where('transfer_date', '<', $transfer->transfer_date)
+                        ->orWhere(function ($q) use ($transfer) {
+                            $q->where('transfer_date', '=', $transfer->transfer_date)
+                                ->where('id', '<', $transfer->id);
+                        });
+                })
+                ->orderByDesc('transfer_date')
+                ->orderByDesc('id')
+                ->first();
+
+            if ($previousTransfer) {
+                $this->undoSweep($previousTransfer);
+            }
+
+            $transfer->delete();
+        });
+    }
+
+    public function undoSweep(Transfer $transfer): void
+    {
+        $transfer->allocations()
+            ->whereIn('category', [
+                Allocation::CATEGORY_JAJAN,
+                Allocation::CATEGORY_KEBUTUHAN_POKOK,
+                Allocation::CATEGORY_INVESTASI,
+            ])
+            ->update(['swept_out_amount' => 0]);
+
+        $transfer->savingsMovements()
+            ->whereIn('type', [
+                SavingsMovement::TYPE_SWEEP_JAJAN,
+                SavingsMovement::TYPE_SWEEP_KEBUTUHAN_POKOK,
+                SavingsMovement::TYPE_SWEEP_INVESTASI,
+            ])
+            ->delete();
     }
 
     /**
